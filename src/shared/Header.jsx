@@ -1,26 +1,13 @@
-function Header({ token, onSetToken, onSetEmail }) {
-  const handleLogout = async () => {
-    try {
-      await fetch('/api/users/logoff', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'X-CSRF-TOKEN': token,
-        },
-      });
-    } catch (error) {
-      console.error('Logout failed:', error);
-    }
+import { useAuth } from '../contexts/AuthContext.jsx';
 
-    onSetToken('');
-    onSetEmail('');
-  };
+function Header() {
+  const { isAuthenticated, logout } = useAuth();
 
   return (
     <header>
       <h1>Todo App</h1>
-      {token && (
-        <button type="button" onClick={handleLogout}>
+      {isAuthenticated && (
+        <button type="button" onClick={logout}>
           Log Out
         </button>
       )}
