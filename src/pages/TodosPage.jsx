@@ -1,19 +1,33 @@
-import { useEffect, useReducer } from 'react';
-import { useAuth } from '../../contexts/AuthContext.jsx';
-import TodoForm from './TodoForm.jsx';
-import TodoList from './TodoList/TodoList.jsx';
-import SortBy from '../../shared/SortBy.jsx';
-import FilterInput from '../../shared/FilterInput.jsx';
-import useDebounce from '../../utils/useDebounce.js';
+import { useSearchParams } from 'react-router';
+import StatusFilter from '../shared/StatusFilter.jsx';
+import { useReducer, useEffect, useState } from 'react';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import TodoForm from '../features/Todos/TodoForm.jsx';
+import TodoList from '../features/Todos/TodoList/TodoList.jsx';
+import SortBy from '../shared/SortBy.jsx';
+import FilterInput from '../shared/FilterInput.jsx';
+import useDebounce from '../utils/useDebounce.js';
 import {
   todoReducer,
   initialTodoState,
   TODO_ACTIONS,
-} from '../../reducers/todoReducer.js';
+} from '../reducers/todoReducer.js';
 
 function TodosPage() {
   const { token } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const status = searchParams.get('status') || 'all';
+  const currentPage = Number(searchParams.get('page')) || 1;
+  const limit = Number(searchParams.get('limit')) || 10;
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
+const [pagination, setPagination] = useState({
+  page: 1,
+  limit: 10,
+  total: 0,
+  pages: 1,
+  hasNext: false,
+  hasPrev: false,
+});
 
   const {
     todoList,
@@ -26,19 +40,24 @@ function TodosPage() {
     dataVersion,
   } = state;
 
-  const debouncedFilterTerm = useDebounce(filterTerm, 300);
+const debouncedFilterTerm = useDebounce(filterTerm, 300);
 
-  useEffect(() => {
-    const fetchTodos = async () => {
-      const paramsObject = {
-        sortBy,
-        sortDirection,
-        limit: 100,
-      };
+useEffect(() => {
+  const fetchTodos = async () => {
+    const paramsObject = {
+      sortBy,
+      sortDirection,
+      limit,
+      page: currentPage,
+    };
 
-      if (debouncedFilterTerm) {
-        paramsObject.find = debouncedFilterTerm;
-      }
+    if (status !== 'all') {
+      paramsObject.status = status;
+    }
+
+    if (debouncedFilterTerm) {
+      paramsObject.find = debouncedFilterTerm;
+    }
 
       const params = new URLSearchParams(paramsObject);
 
@@ -68,6 +87,7 @@ function TodosPage() {
         }
 
         const data = await response.json();
+setPagination(data.pagination);
 
         dispatch({
           type: TODO_ACTIONS.FETCH_SUCCESS,
@@ -96,7 +116,7 @@ function TodosPage() {
     if (token) {
       fetchTodos();
     }
-  }, [token, sortBy, sortDirection, debouncedFilterTerm]);
+}, [token, sortBy, sortDirection, debouncedFilterTerm, status, currentPage, limit]);
 
   const addTodo = async (todoTitle) => {
     const temporaryTodo = {
@@ -305,6 +325,51 @@ function TodosPage() {
             }
           />
 
+<StatusFilter />
+<label>
+  Todos per page:
+  <select
+    value={limit}
+    onChange={(event) => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('limit', event.target.value);
+      newParams.set('page', '1');
+      setSearchParams(newParams);
+    }}
+  >
+    <option value="10">10</option>
+    <option value="20">20</option>
+    <option value="50">50</option>
+  </select>
+</label>
+<div>
+  <button
+    onClick={() => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('page', pagination.page - 1);
+      setSearchParams(newParams);
+    }}
+    disabled={!pagination.hasPrev}
+  >
+    Previous
+  </button>
+
+  <span>
+    Page {pagination.page} of {pagination.pages}
+  </span>
+
+  <button
+    onClick={() => {
+      const newParams = new URLSearchParams(searchParams);
+      newParams.set('page', pagination.page + 1);
+      setSearchParams(newParams);
+    }}
+    disabled={!pagination.hasNext}
+  >
+    Next
+  </button>
+</div>
+
           <TodoForm onAddTodo={addTodo} />
 
           <TodoList
@@ -312,6 +377,7 @@ function TodosPage() {
             onCompleteTodo={completeTodo}
             onUpdateTodo={updateTodo}
             dataVersion={dataVersion}
+	    statusFilter={status}
           />
         </>
       )}
