@@ -42,10 +42,10 @@ export function AuthProvider({ children }) {
         success: false,
         error: `Authentication failed: ${data?.message || 'Please try again.'}`,
       };
-    } catch (error) {
+    } catch {
       return {
         success: false,
-        error: `Error: ${error.name} | ${error.message}`,
+        error: 'Unable to log in. Please try again.',
       };
     }
   };
