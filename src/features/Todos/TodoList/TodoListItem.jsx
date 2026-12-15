@@ -1,9 +1,17 @@
 
 import { useState } from 'react';
 import TextInputWithLabel from '../../../shared/TextInputWithLabel.jsx';
-import { isValidTodoTitle } from '../../../utils/todoValidation.js';
+import {
+  isValidTodoTitle,
+  MAX_TODO_LENGTH,
+} from '../../../utils/todoValidation.js';
 
-function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
+function TodoListItem({
+  todo,
+  onCompleteTodo,
+  onUpdateTodo,
+  onDeleteTodo,
+}) {
   const [isEditing, setIsEditing] = useState(false);
   const [workingTitle, setWorkingTitle] = useState(todo.title);
 
@@ -37,6 +45,7 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               labelText="Todo"
               value={workingTitle}
               onChange={handleEdit}
+	      maxLength={MAX_TODO_LENGTH}
             />
             <button type="button" onClick={handleCancel}>
               Cancel
@@ -60,6 +69,12 @@ function TodoListItem({ todo, onCompleteTodo, onUpdateTodo }) {
               />
             </label>
             <span onClick={() => setIsEditing(true)}>{todo.title}</span>
+	    <button
+  type="button"
+  onClick={() => onDeleteTodo(todo.id)}
+>
+  Delete
+</button>
           </>
         )}
       </form>

@@ -1,6 +1,6 @@
 import { useSearchParams } from 'react-router';
 import StatusFilter from '../shared/StatusFilter.jsx';
-import { useReducer, useEffect, useState } from 'react';
+import { useReducer, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import TodoForm from '../features/Todos/TodoForm.jsx';
 import TodoList from '../features/Todos/TodoList/TodoList.jsx';
@@ -20,14 +20,6 @@ function TodosPage() {
   const currentPage = Number(searchParams.get('page')) || 1;
   const limit = Number(searchParams.get('limit')) || 10;
   const [state, dispatch] = useReducer(todoReducer, initialTodoState);
-const [pagination, setPagination] = useState({
-  page: 1,
-  limit: 10,
-  total: 0,
-  pages: 1,
-  hasNext: false,
-  hasPrev: false,
-});
 
   const {
     todoList,
@@ -41,19 +33,24 @@ const [pagination, setPagination] = useState({
   } = state;
 
 const debouncedFilterTerm = useDebounce(filterTerm, 300);
+const filteredTodos = todoList.filter((todo) => {
+  if (status === 'active') return !todo.isCompleted;
+  if (status === 'completed') return todo.isCompleted;
+  return true;
+});
+
+const totalPages = Math.max(1, Math.ceil(filteredTodos.length / limit));
+const startIndex = (currentPage - 1) * limit;
+const paginatedTodos = filteredTodos.slice(startIndex, startIndex + limit);
 
 useEffect(() => {
   const fetchTodos = async () => {
-    const paramsObject = {
-      sortBy,
-      sortDirection,
-      limit,
-      page: currentPage,
-    };
-
-    if (status !== 'all') {
-      paramsObject.status = status;
-    }
+const paramsObject = {
+  sortBy,
+  sortDirection,
+  limit: 50,
+  page: 1,
+};
 
     if (debouncedFilterTerm) {
       paramsObject.find = debouncedFilterTerm;
@@ -87,7 +84,6 @@ useEffect(() => {
         }
 
         const data = await response.json();
-setPagination(data.pagination);
 
         dispatch({
           type: TODO_ACTIONS.FETCH_SUCCESS,
@@ -159,7 +155,7 @@ setPagination(data.pagination);
           savedTodo: data.task || data,
         },
       });
-    } catch (error) {
+    } catch {
       dispatch({
         type: TODO_ACTIONS.ADD_TODO_ERROR,
         payload: {
@@ -172,12 +168,13 @@ setPagination(data.pagination);
 
   const completeTodo = async (id) => {
     const originalTodo = todoList.find((todo) => todo.id === id);
+    const isCompleted = !originalTodo?.isCompleted;
 
     if (!originalTodo) return;
 
     dispatch({
       type: TODO_ACTIONS.COMPLETE_TODO_START,
-      payload: { id },
+      payload: { id, isCompleted },
     });
 
     try {
@@ -188,7 +185,7 @@ setPagination(data.pagination);
           'Content-Type': 'application/json',
           'X-CSRF-TOKEN': token,
         },
-        body: JSON.stringify({ isCompleted: true }),
+	body: JSON.stringify({ isCompleted }),
       });
 
       if (!response.ok) {
@@ -198,7 +195,7 @@ setPagination(data.pagination);
       dispatch({
         type: TODO_ACTIONS.COMPLETE_TODO_SUCCESS,
       });
-    } catch (error) {
+    } catch {
       dispatch({
         type: TODO_ACTIONS.COMPLETE_TODO_ERROR,
         payload: {
@@ -245,13 +242,52 @@ setPagination(data.pagination);
       dispatch({
         type: TODO_ACTIONS.UPDATE_TODO_SUCCESS,
       });
-    } catch (error) {
+    } catch {
       dispatch({
         type: TODO_ACTIONS.UPDATE_TODO_ERROR,
         payload: {
           id: editedTodo.id,
           originalTodo,
           message: 'Unable to update todo. Please try again.',
+        },
+      });
+    }
+  };
+
+  const deleteTodo = async (id) => {
+    const originalIndex = todoList.findIndex((todo) => todo.id === id);
+    const originalTodo = todoList[originalIndex];
+
+    if (!originalTodo) return;
+
+    dispatch({
+      type: TODO_ACTIONS.DELETE_TODO_START,
+      payload: { id },
+    });
+
+    try {
+      const response = await fetch(`/api/tasks/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'X-CSRF-TOKEN': token,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to delete todo.');
+      }
+
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_SUCCESS,
+      });
+    } catch {
+      dispatch({
+        type: TODO_ACTIONS.DELETE_TODO_ERROR,
+        payload: {
+          originalTodo,
+          originalIndex,
+          message: 'Unable to delete todo. Please try again.',
         },
       });
     }
@@ -298,87 +334,93 @@ setPagination(data.pagination);
         <p>Loading todos...</p>
       ) : (
         <>
-          <SortBy
-            sortBy={sortBy}
-            sortDirection={sortDirection}
-            onSortByChange={(newSortBy) =>
-              dispatch({
-                type: TODO_ACTIONS.SET_SORT,
-                payload: { sortBy: newSortBy },
-              })
-            }
-            onSortDirectionChange={(newDirection) =>
-              dispatch({
-                type: TODO_ACTIONS.SET_SORT,
-                payload: { sortDirection: newDirection },
-              })
-            }
-          />
-
-          <FilterInput
-            filterTerm={filterTerm}
-            onFilterChange={(newTerm) =>
-              dispatch({
-                type: TODO_ACTIONS.SET_FILTER,
-                payload: { filterTerm: newTerm },
-              })
-            }
-          />
-
-<StatusFilter />
-<label>
-  Todos per page:
-  <select
-    value={limit}
-    onChange={(event) => {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set('limit', event.target.value);
-      newParams.set('page', '1');
-      setSearchParams(newParams);
-    }}
-  >
-    <option value="10">10</option>
-    <option value="20">20</option>
-    <option value="50">50</option>
-  </select>
-</label>
-<div>
-  <button
-    onClick={() => {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set('page', pagination.page - 1);
-      setSearchParams(newParams);
-    }}
-    disabled={!pagination.hasPrev}
-  >
-    Previous
-  </button>
-
-  <span>
-    Page {pagination.page} of {pagination.pages}
-  </span>
-
-  <button
-    onClick={() => {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set('page', pagination.page + 1);
-      setSearchParams(newParams);
-    }}
-    disabled={!pagination.hasNext}
-  >
-    Next
-  </button>
-</div>
 
           <TodoForm onAddTodo={addTodo} />
 
+          <div className="todo-toolbar">
+            <SortBy
+              sortBy={sortBy}
+              sortDirection={sortDirection}
+              onSortByChange={(newSortBy) =>
+                dispatch({
+                  type: TODO_ACTIONS.SET_SORT,
+                  payload: { sortBy: newSortBy },
+                })
+              }
+              onSortDirectionChange={(newDirection) =>
+                dispatch({
+                  type: TODO_ACTIONS.SET_SORT,
+                  payload: { sortDirection: newDirection },
+                })
+              }
+            />
+
+            <FilterInput
+              filterTerm={filterTerm}
+              onFilterChange={(newTerm) =>
+                dispatch({
+                  type: TODO_ACTIONS.SET_FILTER,
+                  payload: { filterTerm: newTerm },
+                })
+              }
+            />
+
+            <StatusFilter />
+
+            <label>
+              Todos per page:
+              <select
+                value={limit}
+                onChange={(event) => {
+                  const newParams = new URLSearchParams(searchParams);
+                  newParams.set('limit', event.target.value);
+                  newParams.set('page', '1');
+                  setSearchParams(newParams);
+                }}
+              >
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+              </select>
+            </label>
+          </div>
+
           <TodoList
-            todoList={todoList}
+            todoList={paginatedTodos}
             onCompleteTodo={completeTodo}
             onUpdateTodo={updateTodo}
-            dataVersion={dataVersion}
-	    statusFilter={status}
+            onDeleteTodo={deleteTodo}
+	    dataVersion={dataVersion}
+            statusFilter={status}
           />
+
+          <div className="pagination-controls">
+            <button
+              onClick={() => {
+                const newParams = new URLSearchParams(searchParams);
+                newParams.set('page', currentPage - 1);
+                setSearchParams(newParams);
+              }}
+              disabled={currentPage <= 1}
+            >
+              Previous
+            </button>
+
+            <span>
+	    Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              onClick={() => {
+                const newParams = new URLSearchParams(searchParams);
+                newParams.set('page', currentPage + 1);
+                setSearchParams(newParams);
+              }}
+              disabled={currentPage >= totalPages}
+            >
+              Next
+            </button>
+          </div>
         </>
       )}
     </main>

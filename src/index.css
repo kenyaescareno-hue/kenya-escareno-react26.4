@@ -1,0 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Figtree', sans-serif;
+  color: #2B2A22;
+  background: #EEF0E8;
+
+  --bg: #EEF0E8;
+  --surface: #FBFCF8;
+  --text: #2B2A22;
+  --muted: #5E5D4E;
+  --primary: #4A5D3A;
+  --accent: #B7832F;
+  --border: #CDD1C2;
+  --input-border: #7F8471;
+  --danger: #9B3D2E;
+
+  --radius: 8px;
+  --spacing: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: 'Figtree', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+a,
+input,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+a {
+  color: var(--primary);
+}
+
+::selection {
+  background: #DCE3D2;
+  color: var(--text);
+}

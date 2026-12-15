@@ -7,6 +7,7 @@ function TextInputWithLabel({
   value,
   type = 'text',
   required = false,
+  maxLength,
 }) {
   return (
     <>
@@ -18,6 +19,7 @@ function TextInputWithLabel({
         value={value}
         onChange={onChange}
         required={required}
+	maxLength={maxLength}
       />
     </>
   );

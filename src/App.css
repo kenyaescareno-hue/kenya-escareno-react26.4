@@ -1,0 +1,386 @@
+/* Header and navigation */
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  margin: 0;
+  color: var(--primary);
+}
+
+header nav ul {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 0;
+  margin: 0;
+}
+
+header nav a {
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 500;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+header nav a:hover,
+header nav a[aria-current="page"] {
+  color: var(--primary);
+  border-bottom-color: var(--accent);
+}
+
+header > button {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+}
+
+/* Main page layout */
+
+main,
+#root > div > div:has(> h2) {
+  width: min(100% - 40px, 720px);
+  margin: 48px auto;
+}
+
+main h1,
+main h2,
+#root > div > div:has(> h2) > h2 {
+  color: var(--text);
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
+
+main h1,
+main h2 {
+  margin-top: 0;
+  margin-bottom: 24px;
+  font-size: 2rem;
+}
+
+main h3,
+#root > div > div:has(> h2) h3 {
+  font-size: 1.1rem;
+  margin-top: 28px;
+  margin-bottom: 12px;
+}
+
+p {
+  color: var(--muted);
+}
+
+/* Forms and controls */
+
+input,
+select {
+  min-height: 44px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  padding: 9px 12px;
+  max-width: 100%;
+}
+
+input:focus,
+select:focus {
+  outline: 3px solid #B7832F55;
+  border-color: var(--primary);
+}
+
+label {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+button {
+  min-height: 44px;
+  padding: 9px 16px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--primary);
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s, transform 0.2s;
+}
+
+button:hover:not(:disabled) {
+  background: #39492D;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Login form */
+
+main form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+main form label {
+  display: block;
+}
+
+main form input:not([type="checkbox"]) {
+  width: 100%;
+}
+
+main form button {
+  margin-top: 8px;
+}
+
+/* Todo page controls */
+
+main > div:not([role="alert"]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+main > div:not([role="alert"]) span {
+  color: var(--muted);
+}
+
+main > label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 12px 12px 0;
+}
+
+main > form {
+  margin: 20px 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+main > form label {
+  width: 100%;
+}
+
+main > form button {
+  align-self: flex-start;
+}
+
+/* Todo list */
+
+main ul {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+main li {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+
+main li:last-child {
+  border-bottom: none;
+}
+
+main li:hover {
+  background: #F1F3EC;
+}
+
+main li form {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+main li label {
+  display: flex;
+  align-items: center;
+}
+
+main li input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  min-height: auto;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+main li span {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  flex: 1;
+  color: var(--text);
+}
+
+main li form:has(input[type="checkbox"]:checked) {
+  background: #F0F2EA;
+}
+
+main li form:has(input[type="checkbox"]:checked) span {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+main li form input:not([type="checkbox"]) {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* Error messages */
+
+[role="alert"] {
+  padding: 12px 16px;
+  margin: 16px 0;
+  background: #F7EAE6;
+  color: var(--danger);
+  border: 1px solid #D9B4AA;
+  border-radius: var(--radius);
+}
+
+[role="alert"] p {
+  color: var(--danger);
+  margin-top: 0;
+}
+
+/* Profile */
+
+#root > div > div:has(> h2) {
+  background: var(--surface);
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+#root > div > div:has(> h2) p {
+  margin: 8px 0;
+}
+
+/* Small screens */
+
+@media (max-width: 600px) {
+  header {
+    padding: 16px;
+    justify-content: center;
+  }
+
+  header h1 {
+    width: 100%;
+    text-align: center;
+  }
+
+  header nav ul {
+    justify-content: center;
+    gap: 16px;
+  }
+
+  main,
+  #root > div > div:has(> h2) {
+    width: calc(100% - 28px);
+    margin: 28px auto;
+  }
+
+  main h1,
+  main h2 {
+    font-size: 1.7rem;
+  }
+
+  main > div:not([role="alert"]) {
+    align-items: stretch;
+  }
+
+  main > div:not([role="alert"]) input,
+  main > div:not([role="alert"]) select {
+    width: 100%;
+  }
+
+  main li form {
+    align-items: flex-start;
+  }
+
+  main li form button {
+    flex: 1;
+  }
+
+  #root > div > div:has(> h2) {
+    padding: 20px;
+  }
+}
+
+/* Todo toolbar */
+
+.todo-toolbar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.todo-toolbar label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.todo-toolbar input,
+.todo-toolbar select {
+  width: 100%;
+}
+
+/* Pagination */
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.pagination-controls span {
+  color: var(--muted);
+}
+
+@media (max-width: 600px) {
+  .todo-toolbar {
+    grid-template-columns: 1fr;
+  }
+}
