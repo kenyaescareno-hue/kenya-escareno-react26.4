@@ -47,7 +47,8 @@ function LoginPage() {
           labelText="Email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          required
+          maxLength={254}
+	  required
         />
 
         <TextInputWithLabel
@@ -56,7 +57,8 @@ function LoginPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           type="password"
-          required
+          maxLength={128}
+	  required
         />
 
         <button type="submit" disabled={isLoggingOn}>

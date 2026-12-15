@@ -18,12 +18,6 @@ function Navigation() {
         padding: 0,
       }}>
         <li>
-          <NavLink to="/" style={getNavLinkStyle}>
-            Home
-          </NavLink>
-        </li>
-
-        <li>
           <NavLink to="/about" style={getNavLinkStyle}>
             About
           </NavLink>

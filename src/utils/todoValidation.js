@@ -1,4 +1,10 @@
+export const MAX_TODO_LENGTH = 100;
 
 export function isValidTodoTitle(title) {
-  return title.trim() !== '';
+  const trimmedTitle = title.trim();
+
+  return (
+    trimmedTitle.length > 0 &&
+    trimmedTitle.length <= MAX_TODO_LENGTH
+  );
 }

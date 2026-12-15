@@ -42,10 +42,10 @@ export function AuthProvider({ children }) {
         success: false,
         error: `Authentication failed: ${data?.message || 'Please try again.'}`,
       };
-    } catch (error) {
+    } catch {
       return {
         success: false,
-        error: `Error: ${error.name} | ${error.message}`,
+        error: 'Unable to log in. Please try again.',
       };
     }
   };
@@ -72,10 +72,10 @@ export function AuthProvider({ children }) {
           };
         }
       }
-    } catch (error) {
+    } catch {
       result = {
         success: false,
-        error: `Error: ${error.name} | ${error.message}`,
+        error: 'Unable to log out. Please try again.',
       };
     } finally {
       setToken('');
@@ -102,6 +102,7 @@ export function AuthProvider({ children }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 

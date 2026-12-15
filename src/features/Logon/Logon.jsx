@@ -36,7 +36,8 @@ function Logon() {
           labelText="Email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          required
+          maxLength={254}
+	  required
         />
 
         <TextInputWithLabel
@@ -45,6 +46,7 @@ function Logon() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           type="password"
+	  maxLength={128}
           required
         />
 
