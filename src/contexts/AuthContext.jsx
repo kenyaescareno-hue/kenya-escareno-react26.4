@@ -72,10 +72,10 @@ export function AuthProvider({ children }) {
           };
         }
       }
-    } catch (error) {
+    } catch {
       result = {
         success: false,
-        error: `Error: ${error.name} | ${error.message}`,
+        error: 'Unable to log out. Please try again.',
       };
     } finally {
       setToken('');
