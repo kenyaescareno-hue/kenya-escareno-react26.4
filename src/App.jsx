@@ -1,7 +1,6 @@
 import './App.css';
 import Header from './shared/Header.jsx';
-import { Routes, Route } from 'react-router';
-import HomePage from './pages/HomePage.jsx';
+import { Routes, Route, Navigate } from 'react-router';
 import AboutPage from './pages/AboutPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -16,7 +15,7 @@ function App() {
       <Header />
 
 <Routes>
-<Route path="/" element={<HomePage />} />
+<Route path="/" element={<Navigate to="/todos" replace />} />
 <Route path="/about" element={<AboutPage />} />
 <Route path="/login" element={<LoginPage />} />
 <Route
